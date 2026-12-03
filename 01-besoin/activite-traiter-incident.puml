@@ -1,0 +1,68 @@
+@startuml
+title Traiter un incident, de la déclaration à la clôture
+
+|Collaborateur|
+start
+:Déclarer l'incident;
+
+|Portail|
+:Vérifier les informations obligatoires;
+if (Informations complètes ?) then (oui)
+else (non)
+  |Collaborateur|
+  :Compléter les informations;
+  |Portail|
+endif
+:Enregistrer l'incident;
+fork
+  :Notifier le demandeur;
+fork again
+  :Placer l'incident dans la file du support;
+end fork
+
+|Responsable du support|
+:Fixer la priorité de l'incident;
+:Affecter l'incident à un technicien N1;
+
+repeat
+  |Portail|
+  if (Incident pris en charge dans les 2 heures ouvrées ?) then (oui)
+  else (non)
+    :Alerter le responsable du support;
+    |Responsable du support|
+    :Relancer la prise en charge;
+  endif
+
+  |Technicien N1|
+  :Prendre en charge l'incident;
+  :Diagnostiquer le problème;
+  if (Résolution possible par le N1 ?) then (oui)
+    :Résoudre l'incident;
+  else (non)
+    :Consigner les actions déjà réalisées;
+    |Technicien N2|
+    :Résoudre l'incident escaladé;
+  endif
+
+  |Portail|
+  :Passer l'incident à l'état Résolu;
+  :Notifier le demandeur de la résolution;
+  if (Réponse du demandeur dans les 5 jours ouvrés ?) then (non)
+    :Clôturer automatiquement l'incident;
+  else (oui)
+    |Collaborateur|
+    if (Résolution confirmée ?) then (oui)
+      |Portail|
+      :Clôturer l'incident;
+    else (non)
+      |Collaborateur|
+      :Rouvrir l'incident;
+    endif
+  endif
+  |Collaborateur|
+repeat while (Incident rouvert par le demandeur ?) is (oui) not (non)
+
+|Portail|
+:Conserver l'historique complet de l'incident;
+stop
+@enduml
