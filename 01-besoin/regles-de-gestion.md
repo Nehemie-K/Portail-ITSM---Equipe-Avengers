@@ -8,9 +8,7 @@
 
 \- RG-03 : Chaque ticket conserve son demandeur, sa date de création, son statut et l'historique de ses changements de statut, de sa création à sa clôture. (Source : objectif de traçabilité)
 
-\- RG-04 : La priorité d'un ticket est fixée par le responsable du support. Le demandeur indique seulement l'étendue de l'impact (un poste, un service ou toute une agence). Un incident qui bloque toute une agence est traité avant un incident individuel. (Source : Mme Adjoua, M. Traoré)
-
-\- RG-05 : Un ticket non pris en charge 2 heures ouvrées après sa création déclenche une alerte automatique au responsable du support. \[HYPOTHÈSE : durée non précisée dans le dossier]
+\- RG-04 : La priorité d'un ticket est calculée à partir de l'impact (un poste, un service ou une agence) et de l'urgence (faible, moyenne ou haute) indiqués par le demandeur, selon la grille de priorités du DSI. Le responsable du support peut la requalifier en indiquant un motif. Un incident qui bloque toute une agence est traité avant un incident individuel. (Source : grille du DSI, Mme Adjoua, M. Traoré)- RG-05 : Un ticket non pris en charge 2 heures ouvrées après sa création déclenche une alerte automatique au responsable du support. \[HYPOTHÈSE : durée non précisée dans le dossier]
 
 \- RG-06 : La validation d'une demande suit le catalogue de services : logiciel gratuit, validation du manager ; logiciel payant, validation du manager puis du DSI ; accès à une application métier, validation du manager ; réinitialisation de mot de passe et incidents, aucune validation. (Source : pièce 3)
 
