@@ -4,13 +4,15 @@
 
 \## Membres et rôles de la séance 1
 
-\- Nehemie Kouakou : Chef de projet et Responsable du dépôt
+\- Nehemie Kouakou : Chef de projet
 
 \- Kouadio Jaures : Analyste métier
 
 \- Tiemele Yoan : Architecte
 
+\- Diallo Zoumana : Responsable du dépôt
 
+\- Vondoli Koffi Abraham : Architecte
 
 
 
