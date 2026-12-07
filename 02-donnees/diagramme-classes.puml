@@ -1,0 +1,134 @@
+@startuml
+title Diagramme de classes du portail ITSM SLD
+
+enum Statut {
+  NOUVEAU
+  EN_ATTENTE_VALIDATION
+  EN_COURS
+  RESOLU
+  CLOTURE
+}
+
+enum Priorite {
+  P1
+  P2
+  P3
+  P4
+}
+
+enum Impact {
+  PERSONNE
+  SERVICE
+  AGENCE
+}
+
+enum Urgence {
+  FAIBLE
+  MOYENNE
+  HAUTE
+}
+
+enum Decision {
+  VALIDEE
+  REFUSEE
+}
+
+enum Role {
+  COLLABORATEUR
+  MANAGER
+  TECHNICIEN_N1
+  TECHNICIEN_N2
+  RESPONSABLE_SUPPORT
+  DSI
+}
+
+enum Origine {
+  PORTAIL
+  APPEL
+}
+
+class Utilisateur {
+  - nom : String
+  - email : String
+  - role : Role
+}
+
+abstract class Ticket {
+  - numero : Integer
+  - description : String
+  - impact : Impact
+  - urgence : Urgence
+  - priorite : Priorite
+  - statut : Statut = NOUVEAU
+  - dateCreation : DateTime
+  - origine : Origine
+  + calculerPriorite() : Priorite
+  + requalifierPriorite(priorite : Priorite, motif : String)
+  + affecter(technicien : Utilisateur)
+  + joindreFichier(fichier : PieceJointe)
+  + changerStatut(statut : Statut)
+  + resoudre()
+  + cloturer()
+  + rouvrir()
+  + estEnRetard() : Boolean
+}
+
+class Incident {
+  - actionsRealisees : String
+  + escalader(actionsRealisees : String)
+}
+
+class Demande {
+  - justification : String
+  + soumettreAValidation()
+}
+
+class ServiceCatalogue {
+  - libelle : String
+  - payant : Boolean
+  - validationRequise : Boolean
+}
+
+class PieceJointe {
+  - nomFichier : String
+  - format : String
+  - tailleKo : Integer
+}
+
+class Validation {
+  - decision : Decision
+  - motif : String
+  - dateDecision : DateTime
+  + decider(decision : Decision, motif : String)
+}
+
+class HistoriqueStatut {
+  - ancienStatut : Statut
+  - nouveauStatut : Statut
+  - date : DateTime
+}
+
+@enduml
+
+Ticket "*" --> "1" Utilisateur : demandeur
+Ticket "*" --> "0..1" Utilisateur : technicienAffecte
+Utilisateur "*" --> "0..1" Utilisateur : manager
+Ticket "*" --> "1" ServiceCatalogue : relève de ►
+HistoriqueStatut "*" --> "0..1" Utilisateur : auteur
+Demande "*" -- "0..2" Utilisateur : validateur
+
+Ticket <|-- Incident
+Ticket <|-- Demande
+
+Ticket "1" *-- "0..3" PieceJointe : contient ►
+Ticket "1" *-- "1..*" HistoriqueStatut : garde ►
+
+(Demande, Utilisateur) .. Validation
+
+Ticket <|-- Incident
+Ticket <|-- Demande
+
+Ticket "1" *-- "0..3" PieceJointe : contient ►
+Ticket "1" *-- "1..*" HistoriqueStatut : garde ►
+
+(Demande, Utilisateur) .. Validation
