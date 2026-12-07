@@ -1,0 +1,138 @@
+// Modèle relationnel PostgreSQL — Atelier 7
+// Héritage : une table par classe concrète (Incident et Demande).
+// Les attributs communs de Ticket sont donc répétés dans ces deux tables.
+
+enum role_utilisateur {
+  COLLABORATEUR
+  MANAGER
+  TECHNICIEN_N1
+  TECHNICIEN_N2
+  RESPONSABLE_SUPPORT
+  DSI
+}
+
+enum statut_ticket {
+  NOUVEAU
+  EN_ATTENTE_VALIDATION
+  EN_COURS
+  RESOLU
+  CLOTURE
+}
+
+enum priorite_ticket {
+  P1
+  P2
+  P3
+  P4
+}
+
+enum impact_ticket {
+  PERSONNE
+  SERVICE
+  AGENCE
+}
+
+enum urgence_ticket {
+  FAIBLE
+  MOYENNE
+  HAUTE
+}
+
+enum origine_ticket {
+  PORTAIL
+  APPEL
+}
+
+enum decision_validation {
+  VALIDEE
+  REFUSEE
+}
+
+Table utilisateur {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  nom varchar(150) [not null]
+  email varchar(254) [not null, unique]
+  role role_utilisateur [not null]
+  manager_id bigint [null, ref: > utilisateur.id]
+}
+
+Table service_catalogue {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  libelle varchar(200) [not null]
+  payant boolean [not null, default: false]
+  validation_requise boolean [not null, default: true]
+}
+
+// Incident est une classe concrète de Ticket : les attributs de Ticket sont repris ici.
+Table incident {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  numero varchar(30) [not null, unique]
+  description text [not null]
+  impact impact_ticket [not null]
+  urgence urgence_ticket [not null]
+  priorite priorite_ticket [not null]
+  statut statut_ticket [not null, default: 'NOUVEAU']
+  date_creation timestamptz [not null, default: `now()`]
+  origine origine_ticket [not null, default: 'PORTAIL']
+  actions_realisees text [null, note: 'Actions déjà réalisées avant une éventuelle escalade N1 vers N2']
+  service_catalogue_id bigint [not null, ref: > service_catalogue.id]
+  demandeur_id bigint [not null, ref: > utilisateur.id]
+  technicien_affecte_id bigint [null, ref: > utilisateur.id]
+  cree_par_id bigint [null, ref: > utilisateur.id, note: 'Technicien ayant saisi le ticket pour le demandeur, notamment lors d’un appel']
+}
+
+// Demande est une classe concrète de Ticket : les attributs de Ticket sont repris ici.
+Table demande {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  numero varchar(30) [not null, unique]
+  description text [not null]
+  impact impact_ticket [not null]
+  urgence urgence_ticket [not null]
+  priorite priorite_ticket [not null]
+  statut statut_ticket [not null, default: 'EN_ATTENTE_VALIDATION']
+  date_creation timestamptz [not null, default: `now()`]
+  origine origine_ticket [not null, default: 'PORTAIL']
+  justification text [not null]
+  service_catalogue_id bigint [not null, ref: > service_catalogue.id]
+  demandeur_id bigint [not null, ref: > utilisateur.id]
+  technicien_affecte_id bigint [null, ref: > utilisateur.id]
+  cree_par_id bigint [null, ref: > utilisateur.id]
+}
+
+Table piece_jointe {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  nom_fichier varchar(255) [not null]
+  format varchar(20) [not null]
+  taille_ko integer [not null, note: 'Maximum métier : 5120 Ko']
+  incident_id bigint [null, ref: > incident.id]
+  demande_id bigint [null, ref: > demande.id]
+  Note: 'Une seule des deux clés incident_id et demande_id doit être renseignée ; maximum 3 fichiers par ticket.'
+}
+
+Table validation {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  decision decision_validation [not null]
+  motif text [null, note: 'Obligatoire en cas de refus']
+  date_decision timestamptz [not null, default: `now()`]
+  demande_id bigint [not null, ref: > demande.id]
+  validateur_id bigint [not null, ref: > utilisateur.id]
+
+  indexes {
+    (demande_id, validateur_id) [unique]
+  }
+}
+
+Table historique_statut {
+  id bigint [pk, increment, note: 'Clé primaire technique']
+  ancien_statut statut_ticket [null, note: 'NULL pour le statut initial à la création']
+  nouveau_statut statut_ticket [not null]
+  date_changement timestamptz [not null, default: `now()`]
+  auteur_id bigint [null, ref: > utilisateur.id]
+  incident_id bigint [null, ref: > incident.id]
+  demande_id bigint [null, ref: > demande.id]
+  Note: 'Une seule des deux clés incident_id et demande_id doit être renseignée ; ligne initiale à créer avec le ticket.'
+}
+
+// Les clés étrangères sont portées par le côté plusieurs ou par la classe composée.
+// La contrainte XOR (incident_id / demande_id) et les cascades de composition
+// sont détaillées dans schema.sql, DBML ne représentant pas ces contraintes SQL ici.
